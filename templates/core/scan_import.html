@@ -47,7 +47,7 @@
         {% endfor %}
       </select>
     </div>
-    <button type="submit" class="btn-submit">Read with AI</button>
+    <button type="submit" class="btn-submit">Read photo</button>
   </form>
 </div>
 
@@ -101,9 +101,18 @@
             </tr>
             {% empty %}
             <tr class="scan-row">
-              <td colspan="5" style="color:var(--text-muted);">
-                Nothing was read from the photo. Type the rows here and
-                tick them to import — the AI draft is only a head start.</td>
+              <td><input type="checkbox" class="rowcheck" name="include" value="0" checked></td>
+              <td>
+                <input type="text" name="name-0" value="" placeholder="Product name" required>
+                <select name="category-0" style="margin-top:4px;">
+                  {% for value, label in categories %}
+                  <option value="{{ value }}" {% if value == 'OTHER' %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td><input type="number" name="qty-0" value="1" min="1" style="width:90px;"></td>
+              <td><input type="text" name="unit-0" value="" placeholder="1kg pack"></td>
+              <td><input type="date" name="cutoff-0" value="{{ cutoff_default|date:'Y-m-d' }}"></td>
             </tr>
             {% endfor %}
           </tbody>

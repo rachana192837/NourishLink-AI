@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-10-23T16:21:59",
+  "generated_at": "2026-12-23T05:34:16",
   "tool_version": "2.0",
   "seed": 44,
   "epochs": 800,
@@ -10,8 +10,8 @@
     44
   ],
   "horizon": 7,
-  "data_start": "2025-10-22",
-  "data_end": "2026-10-21",
+  "data_start": "2025-12-24",
+  "data_end": "2026-12-23",
   "n_products": 12,
   "train_rows": 2964,
   "test_rows": 144,

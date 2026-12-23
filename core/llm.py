@@ -47,6 +47,8 @@ def vision_model_name():
 VISION_MODEL_FALLBACKS = [
     'google/gemma-4-31b-it:free',
     'google/gemma-4-26b-a4b-it:free',
+    'particle-ai/particle-1:free',
+    'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free',
 ]
 
 
@@ -166,12 +168,19 @@ def chat_vision(prompt, image_bytes, mime='image/png',
             except LLMUnavailable as exc:
                 last_error = exc
                 message = str(exc)
-                if 'Empty completion' not in message:
-                    break  # other failures: move to the next model
-                if attempt == 0 and 'Empty completion' in message:
-                    time.sleep(2)  # retry same model with 4x budget
+                if 'Empty completion' in message:
+                    if attempt == 0:
+                        time.sleep(2)  # retry with 4x budget
+                        continue
+                    break  # give up on this model
+                # Transient provider failures (rate limit / outage): one
+                # quick retry, then move on to the next model.
+                if ('HTTP 429' in message or 'HTTP 503' in message) and attempt == 0:
+                    time.sleep(2)
+                    continue
+                break
         if chain_idx < len(chain) - 1:
-            time.sleep(8)  # brief cool-down before the next model
+            time.sleep(3)  # brief cool-down before the next model
     raise last_error
 
 

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>NourishLink AI — The decision layer for community food banks</title>
+  <meta name="description" content="NourishLink AI turns donated perishable stock into audited, forecast-informed distribution plans. AI drafts, humans approve, everything is audited." />
+  <meta property="og:title" content="NourishLink AI" />
+  <meta property="og:description" content="FEFO allocation, demand forecasting and human-approved AI planning for community food banks." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23eb5310'/%3E%3Cpath d='M18 34c8 0 12-4 14-16 6 4 12 10 12 20 0 10-8 16-16 16-9 0-18-6-18-16 0-2 3-4 8-4z' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --orange: #eb5310;
+      --orange-dark: #c8410a;
+      --navy: #082454;
+      --navy-soft: #123269;
+      --cream: #fff8f2;
+      --ink: #1c2333;
+      --muted: #5b6475;
+      --line: #e7e2da;
+      --white: #ffffff;
+      --radius: 20px;
+      --shadow: 0 18px 50px rgba(8, 36, 84, .12);
+      --font: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font);
+      color: var(--ink);
+      background: var(--cream);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+    .wrap { width: min(1120px, 92vw); margin: 0 auto; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255, 248, 242, .9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(8, 36, 84, .08);
+    }
+    .nav { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.15rem; color: var(--navy); text-decoration: none; letter-spacing: -.01em; }
+    .brand-mark { width: 36px; height: 36px; border-radius: 11px; background: var(--orange); display: grid; place-items: center; flex: none; }
+    .brand-mark svg { width: 22px; height: 22px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: .95rem; font-weight: 600; color: var(--navy); }
+    .nav-links a { text-decoration: none; opacity: .82; }
+    .nav-links a:hover { opacity: 1; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 12px 22px; border-radius: 999px;
+      background: var(--orange); color: #fff !important;
+      font-weight: 700; text-decoration: none; font-size: .98rem;
+      box-shadow: 0 8px 20px rgba(235, 83, 16, .28);
+      transition: transform .15s ease, background .15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover { background: var(--orange-dark); transform: translateY(-1px); }
+    .btn.ghost { background: transparent; color: var(--navy) !important; box-shadow: inset 0 0 0 2px rgba(8, 36, 84, .18); }
+    .btn.ghost:hover { background: rgba(8, 36, 84, .05); }
+    .btn.small { padding: 9px 18px; font-size: .9rem; }
+
+    /* Hero */
+    .hero { padding: 64px 0 48px; }
+    .hero-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 48px; align-items: center; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(235, 83, 16, .1); color: var(--orange-dark);
+      font-weight: 700; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+      padding: 7px 14px; border-radius: 999px; margin-bottom: 18px;
+    }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+    h1 { margin: 0 0 18px; font-size: clamp(2.1rem, 4.4vw, 3.4rem); line-height: 1.08; letter-spacing: -.03em; color: var(--navy); }
+    h1 em { font-style: normal; color: var(--orange); }
+    .lede { font-size: 1.1rem; color: var(--muted); max-width: 34rem; margin: 0 0 28px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+    .note { margin-top: 14px; font-size: .85rem; color: var(--muted); }
+    .hero-card { position: relative; }
+    .hero-card img { width: 100%; display: block; border-radius: 26px; box-shadow: var(--shadow); aspect-ratio: 4 / 3; object-fit: cover; }
+    .float-chip {
+      position: absolute; bottom: -18px; left: 22px;
+      background: #fff; border-radius: 16px; padding: 12px 18px;
+      box-shadow: var(--shadow); display: flex; gap: 12px; align-items: center;
+      font-size: .86rem; font-weight: 600; color: var(--navy);
+    }
+    .float-chip strong { display: block; font-size: 1.1rem; color: var(--orange); }
+
+    /* Stats */
+    .stats { padding: 26px 0 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; }
+    .stat b { display: block; font-size: 1.55rem; letter-spacing: -.02em; color: var(--navy); }
+    .stat span { font-size: .85rem; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 54px 0; }
+    .section-head { max-width: 620px; margin-bottom: 30px; }
+    h2 { margin: 0 0 10px; font-size: clamp(1.6rem, 2.8vw, 2.2rem); letter-spacing: -.02em; color: var(--navy); line-height: 1.15; }
+    .section-head p { margin: 0; color: var(--muted); }
+
+    .feature-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .card .icon { width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; background: rgba(235, 83, 16, .1); margin-bottom: 16px; }
+    .card .icon svg { width: 22px; height: 22px; stroke: var(--orange-dark); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--navy); }
+    .card p { margin: 0; font-size: .94rem; color: var(--muted); }
+
+    /* Pipeline */
+    .pipeline { background: var(--navy); color: #fff; border-radius: 28px; padding: 42px; }
+    .pipeline h2 { color: #fff; }
+    .pipeline .section-head p { color: rgba(255, 255, 255, .72); }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; counter-reset: step; }
+    .step { background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; padding: 18px; }
+    .step::before {
+      counter-increment: step; content: counter(step, decimal-leading-zero);
+      display: block; font-size: .78rem; font-weight: 700; color: #ffb08a; letter-spacing: .12em; margin-bottom: 8px;
+    }
+    .step b { display: block; font-size: .98rem; margin-bottom: 4px; }
+    .step span { font-size: .84rem; color: rgba(255, 255, 255, .7); }
+    .principle { margin-top: 24px; font-size: .9rem; color: rgba(255, 255, 255, .78); }
+
+    /* Demo access */
+    .access-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: stretch; }
+    .access-card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 28px; }
+    .access-card h3 { margin: 0 0 14px; color: var(--navy); }
+    .cred { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; background: var(--cream); border-radius: 12px; margin-bottom: 10px; font-size: .92rem; }
+    .cred code { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 3px 9px; font-size: .86rem; color: var(--navy); }
+    .cred b { color: var(--navy); }
+    .access-card p { color: var(--muted); font-size: .92rem; margin: 0 0 18px; }
+
+    /* CTA */
+    .cta { text-align: center; padding: 20px 0 70px; }
+    .cta-box { background: linear-gradient(135deg, var(--orange), #f07b3f); border-radius: 28px; padding: 48px 28px; color: #fff; }
+    .cta-box h2 { color: #fff; margin-bottom: 10px; }
+    .cta-box p { margin: 0 auto 24px; max-width: 34rem; color: rgba(255, 255, 255, .9); }
+    .cta-box .btn { background: #fff; color: var(--navy) !important; box-shadow: 0 12px 26px rgba(8, 36, 84, .2); }
+    .cta-box .btn:hover { background: var(--cream); }
+
+    footer { border-top: 1px solid rgba(8, 36, 84, .08); padding: 26px 0 34px; font-size: .85rem; color: var(--muted); }
+    .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+
+    @media (max-width: 920px) {
+      .hero-grid, .access-grid { grid-template-columns: 1fr; }
+      .feature-grid { grid-template-columns: repeat(2, 1fr); }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .nav-links a:not(.btn) { display: none; }
+    }
+    @media (max-width: 560px) {
+      .hero { padding-top: 40px; }
+      .feature-grid, .steps { grid-template-columns: 1fr; }
+      .pipeline { padding: 28px 20px; }
+      .float-chip { left: 12px; bottom: -14px; padding: 10px 14px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="#top">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M6 13c3.5 0 5-1.8 6-7 2.7 1.8 5.5 4.5 5.5 9 0 4.4-3.5 7-7 7-4 0-8-2.6-8-7 0-.9 1.4-2 3.5-2z" fill="#fff"/></svg>
+      </span>
+      NourishLink AI
+    </a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#features">Features</a>
+      <a href="#how">How it works</a>
+      <a href="#access">Demo access</a>
+      <a class="btn small" href="https://nourishlink-ai.onrender.com" target="_blank" rel="noopener">Launch live demo</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow"><span class="dot"></span> Final-year AIML project</span>
+        <h1>The <em>decision layer</em> for community food banks.</h1>
+        <p class="lede">
+          NourishLink AI turns donated perishable stock into audited, forecast-informed
+          distribution plans — using a rule-based FEFO engine, a PyTorch demand
+          forecaster and AI agents that can only <b>propose</b>.
+        </p>
+        <div class="hero-actions">
+          <a class="btn" href="https://nourishlink-ai.onrender.com" target="_blank" rel="noopener">Launch live demo →</a>
+          <a class="btn ghost" href="#how">See how it works</a>
+        </div>
+        <p class="note">Free Render demo · first visit after idle may take up to a minute to wake.</p>
+      </div>
+      <div class="hero-card">
+        <img src="assets/hero-sorting.jpg" alt="Volunteers sorting donated food at a community food bank" />
+        <div class="float-chip">
+          <div><strong>1,171</strong> units distributed</div>
+          <div><strong>75.4%</strong> fulfilment</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats" aria-label="Measured results">
+    <div class="wrap stats-grid">
+      <div class="stat"><b>1,138</b><span>automatic allocation rule checks</span></div>
+      <div class="stat"><b>7.66</b><span>forecast MAE vs 7.96 baseline</span></div>
+      <div class="stat"><b>7 / 12</b><span>products where the neural model wins</span></div>
+      <div class="stat"><b>0</b><span>audit violations</span></div>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>From paper donations to audited plans</h2>
+        <p>Every failure food banks report — demand surprise, expiry waste, manual matching, no records — gets a concrete tool.</p>
+      </div>
+      <div class="feature-grid">
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></svg></div>
+          <h3>Scan-to-import</h3>
+          <p>Photograph a paper donation list. A vision model reads the product lines as a draft; the coordinator fixes quantities and approves before stock moves.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15l4-5 3 3 4-6"/></svg></div>
+          <h3>PyTorch demand forecaster</h3>
+          <p>A residual MLP ensemble predicts next week's 7-day totals per product and compares itself honestly against a rolling-28-day baseline.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M18.4 5.6l-2.8 2.8M8.4 15.6l-2.8 2.8"/></svg></div>
+          <h3>AI drafts, humans approve</h3>
+          <p>An inventory analyst and a distribution planner work through audited tool calls. Plans stay drafts until a coordinator approves them.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M20 7L9 18l-5-5"/></svg></div>
+          <h3>FEFO allocation engine</h3>
+          <p>Earliest-expiry-first allocation with a 1,138-check auditor that re-validates stock, cutoffs and requests inside the approval transaction.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg></div>
+          <h3>Dispatch board &amp; ledger</h3>
+          <p>Real road routes with per-stop ETAs on a Leaflet map, plus a government-style weekly ledger with donation, distribution and waste totals.</p>
+        </div>
+        <div class="card">
+          <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div>
+          <h3>Never stops without an LLM</h3>
+          <p>No API key needed: agents degrade to deterministic drafts, so outages never lock stock and the system keeps working.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <div class="pipeline">
+        <div class="section-head">
+          <h2>One week through the system</h2>
+          <p>A single principle everywhere: AI drafts, humans approve, everything is audited.</p>
+        </div>
+        <div class="steps">
+          <div class="step"><b>Donation arrives</b><span>Scan the paper list or enter batches with expiry dates.</span></div>
+          <div class="step"><b>Forecast &amp; source</b><span>Predict 7-day demand per product and surface shortfalls early.</span></div>
+          <div class="step"><b>AI drafts a plan</b><span>Analyst and planner propose allocations via audited tools.</span></div>
+          <div class="step"><b>Approve &amp; dispatch</b><span>FEFO audit runs on approve; routes, ETAs and ledger follow.</span></div>
+        </div>
+        <p class="principle">Measured on a reproducible synthetic year: 352 batches, 630 requests, 1,552 units requested across three evaluated configurations (A / B / C).</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="access">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Try the live demo</h2>
+        <p>All data is synthetic. Log in as a coordinator to approve plans, or as a partner organisation to raise requests.</p>
+      </div>
+      <div class="access-grid">
+        <div class="access-card">
+          <h3>Demo credentials</h3>
+          <div class="cred"><b>Coordinator</b><span><code>coord1</code> / <code>coord123</code></span></div>
+          <div class="cred"><b>Admin</b><span><code>admin</code> / <code>admin123</code></span></div>
+          <div class="cred"><b>Partner</b><span><code>partner1</code> / <code>partner123</code></span></div>
+          <p style="margin-top:16px;margin-bottom:0">Without an OpenRouter API key, AI runs use the deterministic fallback — same approval flow, no external calls.</p>
+        </div>
+        <div class="access-card">
+          <h3>What to explore</h3>
+          <p>Dashboard → Inventory → Sourcing → AI Proposals → open a draft plan → Approve → Dispatch board → Weekly Ledger → Evaluation report.</p>
+          <div class="hero-actions">
+            <a class="btn" href="https://nourishlink-ai.onrender.com" target="_blank" rel="noopener">Open NourishLink AI →</a>
+          </div>
+          <p style="margin-top:14px;margin-bottom:0">This demo resets to its seeded state when the free Render service sleeps or redeploys.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <div class="wrap">
+      <div class="cta-box">
+        <h2>Less waste. Faster matching. Real records.</h2>
+        <p>See how forecast-informed FEFO allocation and human-approved AI planning work together.</p>
+        <a class="btn" href="https://nourishlink-ai.onrender.com" target="_blank" rel="noopener">Launch the demo →</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>NourishLink AI — final-year AIML project. All names, organisations and data are synthetic.</span>
+    <span>Django · PyTorch · Leaflet · Chart.js</span>
+  </div>
+</footer>
+
+</body>
+</html>

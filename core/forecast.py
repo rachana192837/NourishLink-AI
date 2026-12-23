@@ -44,8 +44,6 @@ import random
 
 import numpy as np
 import pandas as pd
-import torch
-import torch.nn as nn
 
 VERSION = "2.0"
 
@@ -270,21 +268,43 @@ class WeeklyBaseline:
 # Neural model
 # ---------------------------------------------------------------------------
 
-class ForecastMLP(nn.Module):
-    """Compact MLP: input -> 128 -> 64 -> 1 (dropout 0.1 regularisation)."""
+_MLP_CLASS = None
 
-    def __init__(self, n_in: int, hidden: tuple[int, ...] = (128, 64),
-                 dropout: float = 0.1):
-        super().__init__()
-        layers, prev = [], n_in
-        for h in hidden:
-            layers += [nn.Linear(prev, h), nn.ReLU(), nn.Dropout(dropout)]
-            prev = h
-        layers.append(nn.Linear(prev, 1))
-        self.net = nn.Sequential(*layers)
 
-    def forward(self, x):
-        return self.net(x).squeeze(-1)
+def _get_mlp_class():
+    """Build (once) the MLP class so ``torch`` is only imported on training.
+
+    The web runtime only reads stored forecasts and ``MODEL_NAME``; keeping
+    torch out of the module import saves several hundred MB of RAM.
+    """
+    global _MLP_CLASS
+    if _MLP_CLASS is None:
+        import torch.nn as nn
+
+        class ForecastMLP(nn.Module):
+            """Compact MLP: input -> 128 -> 64 -> 1 (dropout 0.1 regularisation)."""
+
+            def __init__(self, n_in: int, hidden: tuple[int, ...] = (128, 64),
+                         dropout: float = 0.1):
+                super().__init__()
+                layers, prev = [], n_in
+                for h in hidden:
+                    layers += [nn.Linear(prev, h), nn.ReLU(), nn.Dropout(dropout)]
+                    prev = h
+                layers.append(nn.Linear(prev, 1))
+                self.net = nn.Sequential(*layers)
+
+            def forward(self, x):
+                return self.net(x).squeeze(-1)
+
+        _MLP_CLASS = ForecastMLP
+    return _MLP_CLASS
+
+
+def __getattr__(name):
+    if name == "ForecastMLP":
+        return _get_mlp_class()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
 
 
 def _target_scales(packed, rows):
@@ -327,6 +347,9 @@ def train_model(split, y_row_scales=None, seed=42, epochs=DEFAULT_EPOCHS,
     validation (best val state is restored; stops after ``patience`` epochs
     without improvement).
     """
+    import torch
+    from torch import nn
+
     torch.manual_seed(seed)
     random.seed(seed)
     np.random.seed(seed)
@@ -345,7 +368,7 @@ def train_model(split, y_row_scales=None, seed=42, epochs=DEFAULT_EPOCHS,
         Xval = Yval = None
         Xtr, Ytr = X, Y
 
-    model = ForecastMLP(X.shape[1])
+    model = _get_mlp_class()(X.shape[1])
     opt = torch.optim.Adam(model.parameters(), lr=lr,
                            weight_decay=weight_decay)
     loss_fn = nn.SmoothL1Loss()
@@ -389,6 +412,8 @@ def train_model(split, y_row_scales=None, seed=42, epochs=DEFAULT_EPOCHS,
 
 def predict_matrix(model, split, y_row_scales=None):
     """NN residual predictions re-added to the baseline, clipped at >= 0."""
+    import torch
+
     with torch.no_grad():
         y = model(torch.tensor(split["X_test"])).numpy()
     if y_row_scales is not None:
@@ -404,6 +429,8 @@ def predict_matrix(model, split, y_row_scales=None):
 def predict_future_week(model, packed, product_index, mean=None, std=None,
                         target_mean=None) -> float:
     """One-shot MLP forecast of next week's 7-day total: baseline + residual."""
+    import torch
+
     j = product_index
     hist = packed["values"][:, j]
     onehot = np.zeros(len(packed["products"]))
