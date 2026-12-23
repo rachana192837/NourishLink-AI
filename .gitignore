@@ -4,6 +4,7 @@ db.sqlite3
 *.log
 .env
 .venv/
+staticfiles/
 
 data/uploads/
 data/sourcing/

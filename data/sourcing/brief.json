@@ -1,7 +1,7 @@
 {
- "signature": "8c227467956d",
- "created": "2026-10-23T15:32:50.356397+00:00",
- "brief": "<FINAL>We urgently need to source 49",
- "status": "OK",
- "model": "nvidia/nemotron-3.5-super-vl:free"
+ "signature": "4f53cda18c2b",
+ "created": "2026-12-22T23:44:43.344247+00:00",
+ "brief": "No projected shortfalls: free stock covers the next 14 days of forecast demand for every product.",
+ "status": "FALLBACK",
+ "model": ""
 }

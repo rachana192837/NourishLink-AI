@@ -15,6 +15,7 @@ from django.utils import timezone
 from . import allocation, forecast as forecasting, routing
 from . import sourcing as sourcing_engine
 from . import llm as llm_module
+from . import ocr as ocr_module
 from .activity import log_activity
 from .decorators import coordinator_required, partner_required
 from .forms import BatchForm, ProductForm, RequestForm, RequestItemFormSet
@@ -327,18 +328,39 @@ def scan_import(request):
 
         image_bytes = (SCAN_UPLOAD_DIR / stored).read_bytes()
         mime = request.FILES['photo'].content_type.split(';')[0]
-        try:
-            response = llm_module.chat_vision(
-                SCAN_PROMPT, image_bytes, mime=mime, max_tokens=600)
-            items = _extract_json_object(
-                response['content']).get('items') or []
-        except (llm_module.LLMUnavailable, ValueError, KeyError,
-                TypeError, json.JSONDecodeError) as exc:
-            items = []
-            messages.info(request,
-                          'Could not read the photo automatically '
-                          f'({str(exc)[:120]}). Enter the rows manually '
-                          'below and approve — nothing is lost.')
+        items = []
+        source = None
+        # Fast, reliable local OCR first (Tesseract, no network). Fall back
+        # to the cloud vision model for handwriting / messy photos.
+        if ocr_module.available():
+            try:
+                known = list(Product.objects.values_list('name', flat=True))
+                items = ocr_module.extract_items(
+                    image_bytes, known_products=known)
+                if items:
+                    source = 'ocr'
+            except Exception:
+                items = []
+        if not items:
+            try:
+                response = llm_module.chat_vision(
+                    SCAN_PROMPT, image_bytes, mime=mime, max_tokens=600)
+                items = _extract_json_object(
+                    response['content']).get('items') or []
+                if items:
+                    source = 'vision'
+            except (llm_module.LLMUnavailable, ValueError, KeyError,
+                    TypeError, json.JSONDecodeError) as exc:
+                items = []
+                messages.info(request,
+                              'Could not read the photo automatically '
+                              f'({str(exc)[:120]}). Enter the rows manually '
+                              'below and approve — nothing is lost.')
+        if source == 'ocr':
+            messages.success(
+                request,
+                f'Read {len(items)} product line(s) from the photo — review '
+                'and fix any misread text before approving.')
         rows = []
         for item in items:
             try:

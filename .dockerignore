@@ -1,0 +1,11 @@
+.git
+.gitignore
+.venv
+__pycache__
+*.pyc
+*.log
+.env
+db.sqlite3
+staticfiles
+landing
+data/uploads
